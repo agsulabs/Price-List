@@ -1,0 +1,2 @@
+
+export { RenderCustomersTable } from './RenderCustomersTable';

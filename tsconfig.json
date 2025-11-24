@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    /* ---- Target & Environment ---- */
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "useDefineForClassFields": true,
+
+    /* ---- Module Resolution ---- */
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    /* ---- JSX ---- */
+    "jsx": "react-jsx",
+
+    /* ---- Strictness & Linting ---- */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    /* ---- Paths & Aliases ---- */
+    "baseUrl": "src",
+    "paths": {
+      "@/*": ["*"]
+    },
+
+    /* ---- Types ---- */
+    "types": ["node","@tauri-apps/api"],
+
+
+    /* ---- Type roots (optional, improves IntelliSense) ---- */
+    "typeRoots": ["./node_modules/@types", "./src/types"]
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
