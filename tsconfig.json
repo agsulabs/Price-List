@@ -31,7 +31,7 @@
     },
 
     /* ---- Types ---- */
-    "types": ["node","@tauri-apps/api"],
+    "types": ["node"],
 
 
     /* ---- Type roots (optional, improves IntelliSense) ---- */
