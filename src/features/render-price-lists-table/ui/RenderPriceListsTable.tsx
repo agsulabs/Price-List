@@ -1,8 +1,10 @@
-// features/render-price-lists-table/ui/RenderPriceListsTable.tsx
-
-import { useAppStore } from "@/shared/store/useAppStore.ts";
 import { useEffect, useMemo, useState } from "react";
+
+import { useAppStore } from "@/shared/store/useAppStore";
 import { usePriceListStore } from "@/entities/price-list";
+import { priceListItemApi } from "@/entities/price-list-item";
+import { deleteFileSafe } from "@/shared/lib/fs/deleteFileSafe";
+
 import { Input } from "@/shared/ui/input";
 import { RenderPriceListsTableRow } from "./RenderPriceListsTableRow";
 
@@ -24,6 +26,32 @@ export const RenderPriceListsTable = () => {
     const handleView = (priceList: any) => {
         selectPriceList(priceList);
         setPage("viewPriceList");
+    };
+
+    const handleDelete = async (id: number) => {
+        const priceList = priceLists.find((p) => p.id === id);
+        if (!priceList) return;
+
+        // 1. Берём айтемы этого прайса
+        const items = await priceListItemApi.getByPriceListId(id);
+
+        // 2. Удаляем все айтемы этого прайса из БД
+        await priceListItemApi.deletePriceListItem(id);
+
+        // 3. Удаляем сам прайс-лист (через стор)
+        await remove(id);
+
+        // 4. Чистим файлы клиента
+        if (priceList.customerImage) {
+            await deleteFileSafe(priceList.customerImage);
+        }
+
+        // 5. Чистим файлы товаров из прайса
+        for (const item of items) {
+            if (item.productImage) {
+                await deleteFileSafe(item.productImage);
+            }
+        }
     };
 
     if (isLoading) {
@@ -59,8 +87,7 @@ export const RenderPriceListsTable = () => {
             </div>
 
             {/* Table Header */}
-            <div
-                className="grid grid-cols-[60px_1fr_180px_150px] items-center border-b border-gray-100 bg-gray-50/50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div className="grid grid-cols-[60px_1fr_180px_150px] items-center border-b border-gray-100 bg-gray-50/50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <div className="text-center">№</div>
                 <div className="pl-2">Клиент</div>
                 <div className="text-center">Создан</div>
@@ -75,7 +102,7 @@ export const RenderPriceListsTable = () => {
                         index={i}
                         priceList={p}
                         onView={handleView}
-                        onDelete={remove}
+                        onDelete={handleDelete}
                     />
                 ))}
             </div>

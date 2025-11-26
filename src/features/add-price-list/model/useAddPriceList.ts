@@ -9,6 +9,8 @@ import { usePriceListItemStore } from "@/entities/price-list-item";
 import { useAppStore } from "@/shared/store/useAppStore";
 
 import { convertProductToPriceListItem } from "@/features/add-price-list/lib/convertProductToPriceListItem";
+import { convertClientToPriceList } from "@/features/add-price-list/lib/convertClientToPriceList";
+import { copyFileSafe } from "@/shared/lib/fs/copyFileSafe";
 
 export const useAddPriceList = () => {
     const [selectedClient, setSelectedClient] = useState<Customer | null>(null);
@@ -24,11 +26,18 @@ export const useAddPriceList = () => {
     const addProducts = (products: Product[]) => {
         if (!selectedClient) return;
 
-        const converted = products.map((p) =>
-            convertProductToPriceListItem(p, globalPercent)
-        );
+        void (async () => {
+            const converted = await Promise.all(
+                products.map(async (p) => {
+                    const snapshotPath = await copyFileSafe(p.img, "price_list_images");
+                    const finalPath = snapshotPath ?? p.img;
 
-        setItems((prev) => [...prev, ...converted]);
+                    return convertProductToPriceListItem(p, globalPercent, finalPath);
+                })
+            );
+
+            setItems((prev) => [...prev, ...converted]);
+        })();
     };
 
     // --- Изменение процента у конкретного товара ---
@@ -74,13 +83,16 @@ export const useAddPriceList = () => {
         setIsSaving(true);
 
         try {
-            const meta = await addPriceList({
-                customerName: selectedClient.name,
-                customerImage: selectedClient.img ?? "",
-                customerEmail: selectedClient.email ?? "",
-                customerPhone: selectedClient.phone ?? "",
-                customerCity: selectedClient.city ?? "",
-            });
+            const clientSnapshotPath = selectedClient.img
+                ? await copyFileSafe(selectedClient.img, "price_list_clients")
+                : "";
+
+            const payload = convertClientToPriceList(
+                selectedClient,
+                clientSnapshotPath || selectedClient.img || ""
+            );
+
+            const meta = await addPriceList(payload);
 
             await addMany(
                 items.map((item) => ({
